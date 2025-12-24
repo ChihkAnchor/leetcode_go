@@ -6,6 +6,24 @@ package main
 你必须在 原地 旋转图像，这意味着你需要直接修改输入的二维矩阵。请不要 使用另一个矩阵来旋转图像。
 */
 
-func rotate(matrix [][]int) {
+func main() {
 
+}
+
+func rotate(matrix [][]int) {
+	n := len(matrix)
+	// 矩阵转置
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]
+		}
+	}
+	// 行内元素反转
+	for i := 0; i < n; i++ {
+		for k, l := 0, n-1; k < l; {
+			matrix[i][k], matrix[i][l] = matrix[i][l], matrix[i][k]
+			k++
+			l--
+		}
+	}
 }
