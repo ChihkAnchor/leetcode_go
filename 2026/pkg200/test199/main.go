@@ -30,30 +30,28 @@ func main() {
 }
 
 func rightSideView(root *TreeNode) []int {
-	var ret []int
+	ret := make([]int, 0)
 	if root == nil {
 		return ret
 	}
-	// 层次遍历，获取每一层的最后一个节点，加入到ret数组中
-	levelNode := make([]*TreeNode, 0)
-	levelNode = append(levelNode, root)
-	for len(levelNode) != 0 {
-		nextLevel := make([]*TreeNode, 0)
-		for i := 0; i < len(levelNode); i++ {
-			cur := levelNode[i]
-			// 把每层节点的子节点记录下来
-			if cur.Left != nil {
-				nextLevel = append(nextLevel, cur.Left)
+	levelNodes := make([]*TreeNode, 0)
+	levelNodes = append(levelNodes, root)
+	// 遍历levelNodes
+	for len(levelNodes) > 0 {
+		nextLevelNodes := make([]*TreeNode, 0)
+		for i := 0; i < len(levelNodes); i++ {
+			curNode := levelNodes[i]
+			if i == len(levelNodes)-1 {
+				ret = append(ret, curNode.Val)
 			}
-			if cur.Right != nil {
-				nextLevel = append(nextLevel, cur.Right)
+			if curNode.Left != nil {
+				nextLevelNodes = append(nextLevelNodes, curNode.Left)
 			}
-			// 如果是最后一个节点，记录试图值
-			if i == len(levelNode)-1 {
-				ret = append(ret, cur.Val)
+			if curNode.Right != nil {
+				nextLevelNodes = append(nextLevelNodes, curNode.Right)
 			}
 		}
-		levelNode = nextLevel
+		levelNodes = nextLevelNodes
 	}
 	return ret
 }
