@@ -22,7 +22,8 @@ func main() {
 	fmt.Println(ret)
 }
 
-/**
+/*
+*
 这种方法理解错题意了，是找顺序不变的子数组
 */
 func minSubArrayLen(target int, nums []int) int {
