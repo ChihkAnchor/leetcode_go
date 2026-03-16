@@ -12,7 +12,7 @@ import "fmt"
 */
 
 func main() {
-	ret := lengthOfLongestSubstring("bbbbb")
+	ret := lengthOfLongestSubstring("abba")
 	fmt.Println(ret)
 }
 
@@ -22,27 +22,28 @@ func lengthOfLongestSubstring(s string) int {
 	if len(s) == 0 {
 		return 0
 	}
+	length, left, right := len(s), 0, 0
+	dupMap := make(map[byte]int)
 	ret := 1
-	slow, fast := 0, 0
-	dupMap := make(map[byte]int, 0)
-	length := len(s)
-	for slow <= fast && fast < length {
-		cur := s[fast]
-		// fast指针向后遍历，如果hashmap中存在重复元素，调整slow指针
-		if idx, exist := dupMap[cur]; exist {
-			for m := slow; m <= idx; m++ {
-				delete(dupMap, s[m])
-			}
-			slow = idx + 1
+	for left <= right && right < length {
+		char := s[right]
+		if idx, ok := dupMap[char]; !ok {
+			dupMap[char] = right
+		} else if idx < left {
+			dupMap[char] = right
 		} else {
-			// hashmap中不存在重复元素，重新计算长度，然后fast向后移动
-			tmp := fast - slow + 1
-			if tmp > ret {
-				ret = tmp
-			}
-			dupMap[cur] = fast
-			fast++
+			left = idx + 1
+			dupMap[char] = right
 		}
+		ret = maxInt(right-left+1, ret)
+		right++
 	}
 	return ret
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
