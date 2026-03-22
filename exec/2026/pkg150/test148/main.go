@@ -36,52 +36,45 @@ func sortList(head *ListNode) *ListNode {
 	if head == nil {
 		return nil
 	}
-	tail := head
-	for tail.Next != nil {
-		tail = tail.Next
+	// 二分先将列表拆分为两端有序链表，然后进行合并
+	if head != nil && head.Next == nil {
+		return head
 	}
-	ret := sortHalf(head, tail)
-	return ret
-}
-
-func sortHalf(left, right *ListNode) *ListNode {
-	if left == right {
-		return left
-	}
-	// 找到中点
-	slow, fast := left, left
-	for fast != right && fast.Next != right {
+	// 找出中点
+	dummy := &ListNode{Next: head}
+	fast, slow := dummy, dummy
+	for fast != nil && fast.Next != nil {
 		slow = slow.Next
 		fast = fast.Next.Next
 	}
 	mid := slow
-	newleft := mid.Next
+	postHead := mid.Next
 	mid.Next = nil
-	sortedLeft := sortHalf(left, mid)
-	sortedRight := sortHalf(newleft, right)
-	sortedList := mergeSortedList(sortedLeft, sortedRight)
-	return sortedList
+	presortHead := sortList(head)
+	postsortHead := sortList(postHead)
+	merged := mergeSortedList(presortHead, postsortHead)
+	return merged
 }
 
-func mergeSortedList(left, right *ListNode) *ListNode {
+func mergeSortedList(h1, h2 *ListNode) *ListNode {
 	dummy := &ListNode{}
 	cur := dummy
-	for left != nil && right != nil {
-		if left.Val < right.Val {
-			cur.Next = left
+	for h1 != nil && h2 != nil {
+		if h1.Val > h2.Val {
+			cur.Next = h2
+			h2 = h2.Next
 			cur = cur.Next
-			left = left.Next
 		} else {
-			cur.Next = right
+			cur.Next = h1
+			h1 = h1.Next
 			cur = cur.Next
-			right = right.Next
 		}
 	}
-	if left != nil {
-		cur.Next = left
+	if h1 != nil {
+		cur.Next = h1
 	}
-	if right != nil {
-		cur.Next = right
+	if h2 != nil {
+		cur.Next = h2
 	}
 	return dummy.Next
 }

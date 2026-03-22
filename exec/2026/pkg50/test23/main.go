@@ -51,22 +51,26 @@ func mergeKLists(lists []*ListNode) *ListNode {
 	if len(lists) == 0 {
 		return nil
 	}
+	if len(lists) == 1 {
+		return lists[0]
+	}
+
 	for len(lists) > 1 {
-		// 第一个链表和第二个链表合并
+		dummy := &ListNode{}
+		cur := dummy
 		l1 := lists[0]
 		l2 := lists[1]
 		lists = lists[2:]
-		dummy := &ListNode{}
-		cur := dummy
 		for l1 != nil && l2 != nil {
 			if l1.Val < l2.Val {
 				cur.Next = l1
 				l1 = l1.Next
+				cur = cur.Next
 			} else {
 				cur.Next = l2
 				l2 = l2.Next
+				cur = cur.Next
 			}
-			cur = cur.Next
 		}
 		if l1 != nil {
 			cur.Next = l1
@@ -74,7 +78,6 @@ func mergeKLists(lists []*ListNode) *ListNode {
 		if l2 != nil {
 			cur.Next = l2
 		}
-
 		lists = append(lists, dummy.Next)
 	}
 	return lists[0]
