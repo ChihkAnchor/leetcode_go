@@ -25,31 +25,26 @@ func main() {
 }
 
 func candy(ratings []int) int {
-	if len(ratings) == 0 {
-		return 0
+	if len(ratings) <= 0 {
+		return len(ratings)
 	}
-	if len(ratings) == 1 {
-		return 1
-
+	dp := make([]int, len(ratings))
+	for i := 0; i < len(dp); i++ {
+		dp[i] = 1
 	}
-	// 从左向右遍历，保证在右边的孩子评分比左边孩子高的情况下，糖果一定比左边孩子多
-	nums := make([]int, len(ratings))
-	nums[0] = 1
 	for i := 1; i < len(ratings); i++ {
 		if ratings[i] > ratings[i-1] {
-			nums[i] = nums[i-1] + 1
-		} else {
-			nums[i] = 1
+			dp[i] = dp[i-1] + 1
 		}
 	}
-	// 从右向左遍历，保证在左边的孩子评分比右边孩子高的情况下，糖果一定比右边孩子多
-	ret := nums[len(ratings)-1]
 	for i := len(ratings) - 2; i >= 0; i-- {
-		if ratings[i] > ratings[i+1] && nums[i] <= nums[i+1] {
-			nums[i] = nums[i+1] + 1
+		if ratings[i] > ratings[i+1] && dp[i] <= dp[i+1] {
+			dp[i] = dp[i+1] + 1
 		}
-		ret += nums[i]
 	}
-	fmt.Println(nums)
-	return ret
+	sum := 0
+	for _, value := range dp {
+		sum += value
+	}
+	return sum
 }
