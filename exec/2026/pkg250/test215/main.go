@@ -18,51 +18,40 @@ func main() {
 }
 
 func findKthLargest(nums []int, k int) int {
-	// 边界检查
-	if len(nums) == 0 || k < 1 || k > len(nums) {
-		return -1 // 或者抛出错误
-	}
-
-	quickSort(nums, 0, len(nums)-1)
-
-	// 升序排序后，第 k 大元素的索引是 len(nums) - k
-	return nums[len(nums)-k]
+	quickSearch(nums, 0, len(nums)-1, k)
+	return nums[k-1]
 }
 
-func quickSort(nums []int, start, end int) {
-	// 必须添加终止条件，防止死递归
-	if start >= end {
+func quickSearch(nums []int, start, end, k int) {
+	pivot := partition(nums, start, end)
+	if pivot == k-1 {
 		return
 	}
-	mid := partition(nums, start, end)
-	quickSort(nums, start, mid-1)
-	quickSort(nums, mid+1, end)
+	if pivot < k-1 {
+		// 说明目标值在右边
+		quickSearch(nums, pivot+1, end, k)
+	}
+	if pivot > k-1 {
+		//说明目标值在左边
+		quickSearch(nums, start, pivot-1, k)
+	}
 }
 
 func partition(nums []int, start, end int) int {
-	pivot := nums[start] // 选取第一个元素作为基准
+	// 找到一个目标点，目标点左边都是比其大的值，右边是比其小的值
+	target := nums[start]
 	l, r := start, end
-
 	for l < r {
-		// 从右向左找第一个小于 pivot 的数
-		// 注意：这里必须是 > pivot 才跳过，遇到 <= 停下
-		for l < r && nums[r] > pivot {
+		for l < r && nums[r] < target {
 			r--
 		}
-		// 从左向右找第一个大于 pivot 的数
-		// 注意：这里必须是 <= pivot 才跳过，遇到 > 停下
-		// 但因为我们选的是 nums[start] 做 pivot，且 l 初始就是 start
-		// 所以第一步应该是先动 r，再动 l，或者逻辑要非常小心
-		// 标准写法通常是先动右边的指针
-		for l < r && nums[l] <= pivot {
+		for l < r && nums[l] >= target {
 			l++
 		}
-
 		if l < r {
 			nums[l], nums[r] = nums[r], nums[l]
 		}
 	}
-	// 将 pivot 归位到 l (此时 l==r)
 	nums[start], nums[l] = nums[l], nums[start]
 	return l
 }
