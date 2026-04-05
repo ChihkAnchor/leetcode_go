@@ -9,30 +9,35 @@ func main() {
 }
 
 func heapSort(nums []int) {
-	// 建堆
-	length := len(nums)
-	for i := (length - 1) / 2; i >= 0; i-- {
-		heapify(nums, length, i)
+	if len(nums) <= 1 {
+		return
 	}
-	for i := length - 1; i > 0; i-- {
+	// 建堆
+	for i := (len(nums) - 1) / 2; i >= 0; i-- {
+		heapify(nums, i, len(nums))
+	}
+	// 将第一个pos数字移动到后面
+	for i := len(nums) - 1; i > 0; i-- {
 		nums[0], nums[i] = nums[i], nums[0]
-		heapify(nums, i, 0)
+		heapify(nums, 0, i)
 	}
 }
 
-func heapify(nums []int, n, i int) {
-	largest := i
-	l := 2*i + 1
-	r := 2*i + 2
+func heapify(nums []int, start, end int) {
+	largest := start
+	left := 2*start + 1
+	right := 2*start + 2
 
-	if l < n && nums[l] > nums[largest] {
-		largest = l
+	if left < end && nums[largest] < nums[left] {
+		largest = left
 	}
-	if r < n && nums[r] > nums[largest] {
-		largest = r
+	if right < end && nums[largest] < nums[right] {
+		largest = right
 	}
-	if largest != i {
-		nums[largest], nums[i] = nums[i], nums[largest]
-		heapify(nums, n, largest)
+
+	if largest != start {
+		// 父节点与子节点交换值，然后进行下一轮递归
+		nums[start], nums[largest] = nums[largest], nums[start]
+		heapify(nums, largest, end)
 	}
 }

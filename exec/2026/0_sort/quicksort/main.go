@@ -8,30 +8,29 @@ func main() {
 	fmt.Println(nums)
 }
 
-func quickSort(nums []int, start, end int) {
-	if start >= end {
+func quickSort(nums []int, left, right int) {
+	if left >= right {
 		return
 	}
-	pivot := partition(nums, start, end)
-	quickSort(nums, start, pivot-1)
-	quickSort(nums, pivot+1, end)
+	mid := partition(nums, left, right)
+	quickSort(nums, left, mid-1)
+	quickSort(nums, mid+1, right)
 }
 
-func partition(nums []int, start, end int) (pivot int) {
-	// 确定最左边的是目标，从大到小排序，目标左边的都比target大，目标右边的都比target小
-	target := nums[start]
-	l, r := start, end
+func partition(nums []int, left, right int) int {
+	l, r := left, right
+	target := nums[left]
 	for l < r {
-		for l < r && nums[r] < target {
+		for l < r && nums[r] > target {
 			r--
 		}
-		for l < r && nums[l] >= target {
+		for l < r && nums[l] <= target {
 			l++
 		}
 		if l < r {
 			nums[l], nums[r] = nums[r], nums[l]
 		}
 	}
-	nums[start], nums[l] = nums[l], nums[start]
+	nums[left], nums[l] = nums[l], nums[left]
 	return l
 }

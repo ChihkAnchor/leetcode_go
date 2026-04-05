@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 /**
 给定一个含有 n 个正整数的数组和一个正整数 target 。
@@ -14,52 +17,43 @@ import "fmt"
 */
 
 func main() {
-	target := 213
-	nums := []int{12, 28, 83, 4, 25, 26, 25, 2, 25, 25, 25, 12}
-	// nums := []int{2, 3, 1, 2, 4, 3}
+	//target := 213
+	//nums := []int{12, 28, 83, 4, 25, 26, 25, 2, 25, 25, 25, 12}
+	nums := []int{2, 3, 1, 2, 4, 3}
+	target := 7
 	ret := minSubArrayLen(target, nums)
 	fmt.Println(nums)
 	fmt.Println(ret)
 }
 
-/*
-*
-这种方法理解错题意了，是找顺序不变的子数组
-*/
 func minSubArrayLen(target int, nums []int) int {
-	// 首先应该对数组进行排序，从大到小，然后从第一个进行累加，直到最后一个，如果到末尾还没有大于target返回0
-	sort(nums, 0, len(nums)-1)
-	sum := 0
-	for i := 0; i < len(nums); i++ {
-		sum += nums[i]
-		if sum >= target {
-			return i + 1
-		}
+	length := len(nums)
+	if length == 0 {
+		return 0
 	}
-	return 0
+	l, r := 0, 0
+	result := math.MaxInt
+	total := 0
+
+	for r < length {
+		total += nums[r]
+		// total大于目标，收缩左指针
+		for total >= target {
+			result = min(result, r-l+1)
+			total -= nums[l]
+			l++
+		}
+		r++
+	}
+	if result == math.MaxInt {
+		return 0
+	}
+	return result
 }
 
-func sort(nums []int, left, right int) {
-	// 快速排序, 从大到小
-	if left >= right {
-		return
+func min(a, b int) int {
+	if a < b {
+		return a
 	}
-	pivot := nums[left]
-	// 寻找pivot的合适位置
-	l, r := left, right
-	for left < right {
-		for left < right && nums[right] < pivot {
-			right--
-		}
-		// 此时right不符合右边都比pivot小
-		nums[left] = nums[right]
-		for left < right && nums[left] >= pivot {
-			left++
-		}
-		// 此时left不符合左边比pivot大
-		nums[right] = nums[left]
-	}
-	nums[left] = pivot
-	sort(nums, l, left-1)
-	sort(nums, right+1, r)
+	return b
 }
