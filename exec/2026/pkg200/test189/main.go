@@ -20,20 +20,20 @@ func main() {
 }
 
 func rotate(nums []int, k int) {
-	length := len(nums)
-	k = k % length
+	// 全部翻转，然后翻转前k个元素，最后翻转剩余元素
+	k = k % len(nums)
 	if k == 0 {
 		return
 	}
-	// 记录最后k个值，避免被覆盖
-	tmp := make([]int, 0)
-	for i := length - k; i < length; i++ {
-		tmp = append(tmp, nums[i])
-	}
-	for i := length - k - 1; i >= 0; i-- {
-		nums[i+k] = nums[i]
-	}
-	for i := 0; i < k; i++ {
-		nums[i] = tmp[i]
+	reverse(nums, 0, len(nums)-1)
+	reverse(nums, 0, k-1)
+	reverse(nums, k, len(nums)-1)
+}
+
+func reverse(nums []int, start, end int) {
+	for start < end {
+		nums[start], nums[end] = nums[end], nums[start]
+		start++
+		end--
 	}
 }

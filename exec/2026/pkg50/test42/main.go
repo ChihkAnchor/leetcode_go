@@ -14,38 +14,31 @@ func main() {
 }
 
 func trap(height []int) int {
-	// 从左到右找比i高的左侧的柱子
-	// 从右到左找比i高的右侧的柱子
-	// 比较i左右比i高的柱子，取二者较小值，然后和i比差值，就是能接到的雨水量
+	result := 0
+	// 从左向右、从右向左分别遍历
 	length := len(height)
-	leftMax, rightMax := 0, 0
-	leftHeight := make([]int, length)
-	rightHeight := make([]int, length)
-	for i := 0; i < length; i++ {
-		leftMax = max(leftMax, height[i])
-		leftHeight[i] = leftMax
+	maxleft, maxright := height[0], height[length-1]
+	l, r := 0, length-1
+	for l < r {
+		// 更新左右两边的当前最大值
+		maxleft = max(height[l], maxleft)
+		maxright = max(height[r], maxright)
+		// 核心逻辑：哪边矮，就先算哪边的水
+		if maxleft < maxright {
+			// 如果左边矮，说明左边是短板，水位由 leftMax 决定
+			result += maxleft - height[l]
+			l++
+		} else {
+			// 如果右边矮（或相等），说明右边是短板，水位由 rightMax 决定
+			result += maxright - height[r]
+			r--
+		}
 	}
-	for i := length - 1; i >= 0; i-- {
-		rightMax = max(rightMax, height[i])
-		rightHeight[i] = rightMax
-	}
-	ret := 0
-	for i := 0; i < length; i++ {
-		tmp := min(leftHeight[i], rightHeight[i])
-		ret = ret + (tmp - height[i])
-	}
-	return ret
+	return result
 }
 
 func max(a, b int) int {
 	if a > b {
-		return a
-	}
-	return b
-}
-
-func min(a, b int) int {
-	if a < b {
 		return a
 	}
 	return b

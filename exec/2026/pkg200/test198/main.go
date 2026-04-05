@@ -27,27 +27,29 @@ func main() {
 }
 
 func rob(nums []int) int {
-	length := len(nums)
-	if length == 0 {
+	// 状态转移方程，dp[0][i]表示不偷第i家，dp[1][i]表示偷第i家
+	// dp[0][i] = max(dp[0][i-1], dp[1][i-1])
+	// dp[1][i] = dp[0][i-1]+nums[i]
+	// 初始条件：dp[0][0] = 0 dp[1][0] = nums[i]
+	if len(nums) == 0 {
 		return 0
-	} else if length == 1 {
+	}
+	if len(nums) == 1 {
 		return nums[0]
 	}
-	// dp数组，第一行表示不偷当前房子，能获取到的金额，第二行表示偷当前房子能获取到的金额
+
 	dp := make([][]int, 2)
-	dp[0] = make([]int, length)
-	dp[1] = make([]int, length)
+	for i := 0; i < 2; i++ {
+		dp[i] = make([]int, len(nums))
+	}
 	dp[0][0] = 0
 	dp[1][0] = nums[0]
-	for i := 1; i < length; i++ {
-		// 不偷第i个房子的金额
+
+	for i := 1; i < len(nums); i++ {
 		dp[0][i] = max(dp[0][i-1], dp[1][i-1])
 		dp[1][i] = dp[0][i-1] + nums[i]
 	}
-	if dp[0][length-1] > dp[1][length-1] {
-		return dp[0][length-1]
-	}
-	return dp[1][length-1]
+	return max(dp[0][len(nums)-1], dp[1][len(nums)-1])
 }
 
 func max(a, b int) int {

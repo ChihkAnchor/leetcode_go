@@ -21,21 +21,24 @@ func main() {
 
 func maxArea(height []int) int {
 	l, r := 0, len(height)-1
-	ret := 0
+	result := 0
 	for l < r {
+		tmp := (r - l) * min(height[l], height[r])
+		if tmp > result {
+			result = tmp
+		}
 		if height[l] < height[r] {
-			tmp := height[l] * (r - l)
-			if tmp > ret {
-				ret = tmp
-			}
 			l++
 		} else {
-			tmp := height[r] * (r - l)
-			if tmp > ret {
-				ret = tmp
-			}
 			r--
 		}
 	}
-	return ret
+	return result
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
