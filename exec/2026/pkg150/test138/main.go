@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 /**
 给你一个长度为 n 的链表，每个节点包含一个额外增加的随机指针 random ，该指针可以指向链表中的任何节点或空节点。
 构造这个链表的 深拷贝。 深拷贝应该正好由 n 个 全新 节点组成，其中每个新节点的值都设为其对应的原节点的值。新节点的 next 指针和 random 指针也都应指向复制链表中的新节点，并使原链表和复制链表中的这些指针能够表示相同的链表状态。复制链表中的指针都不应指向原链表中的节点 。
@@ -12,7 +14,21 @@ random_index：随机指针指向的节点索引（范围从 0 到 n-1）；如�
 */
 
 func main() {
-
+	n1 := &Node{
+		Val: 1,
+	}
+	n2 := &Node{
+		Val: 2,
+	}
+	n1.Next = n2
+	n1.Random = n2
+	n2.Next = nil
+	n2.Random = n2
+	cpNode := copyRandomList(n1)
+	for cpNode != nil {
+		fmt.Println(cpNode.Val)
+		cpNode = cpNode.Next
+	}
 }
 
 type Node struct {
@@ -21,22 +37,24 @@ type Node struct {
 	Random *Node
 }
 
-var (
-	hasCreated = make(map[*Node]*Node)
-)
-
 func copyRandomList(head *Node) *Node {
-	if head == nil {
-		return nil
+	dupMap := make(map[*Node]*Node)
+	var copyNode func(*Node) *Node
+	copyNode = func(originNode *Node) *Node {
+		if originNode == nil {
+			return nil
+		}
+		if cpNode, exist := dupMap[originNode]; exist {
+			return cpNode
+		}
+		cpNode := &Node{
+			Val: originNode.Val,
+		}
+		dupMap[originNode] = cpNode
+		cpNode.Next = copyNode(originNode.Next)
+		cpNode.Random = copyNode(originNode.Random)
+		return cpNode
 	}
-	if copied, ok := hasCreated[head]; ok {
-		return copied
-	}
-	copiedNode := &Node{
-		Val: head.Val,
-	}
-	hasCreated[head] = copiedNode
-	copiedNode.Next = copyRandomList(head.Next)
-	copiedNode.Random = copyRandomList(head.Random)
-	return copiedNode
+	cp := copyNode(head)
+	return cp
 }
