@@ -12,25 +12,25 @@ func quickSort(nums []int, left, right int) {
 	if left >= right {
 		return
 	}
+	// 找到分界点，然后分别对分界点的左右进行快速排序
 	mid := partition(nums, left, right)
 	quickSort(nums, left, mid-1)
 	quickSort(nums, mid+1, right)
 }
 
 func partition(nums []int, left, right int) int {
-	l, r := left, right
-	target := nums[left]
-	for l < r {
-		for l < r && nums[r] > target {
-			r--
+	pos, pivot := left, nums[left]
+	for left < right {
+		for left < right && nums[right] > pivot {
+			right--
 		}
-		for l < r && nums[l] <= target {
-			l++
+		for left < right && nums[left] <= pivot {
+			left++
 		}
-		if l < r {
-			nums[l], nums[r] = nums[r], nums[l]
+		if left < right {
+			nums[left], nums[right] = nums[right], nums[left]
 		}
 	}
-	nums[left], nums[l] = nums[l], nums[left]
-	return l
+	nums[left], nums[pos] = nums[pos], nums[left]
+	return left
 }

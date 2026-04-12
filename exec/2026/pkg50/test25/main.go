@@ -39,59 +39,45 @@ type ListNode struct {
 }
 
 func reverseKGroup(head *ListNode, k int) *ListNode {
-	if k < 2 {
+	if k == 1 {
 		return head
 	}
-
-	// 定义一个前置节点
-	pre := &ListNode{}
-	pre.Next = head
-	flag := true
-	ret := &ListNode{}
-	for true {
-
-		// 找k个元素，然后翻转，返回翻转后的末尾
-		newPre, reversed := resversek(pre, k)
-		if !reversed {
-			// 说明最后一组不够k个了
+	curGroupHead := head
+	lastGroupTail := &ListNode{}
+	lastGroupTail.Next = head
+	ret := lastGroupTail
+	for {
+		cnt := 0
+		reverseHead := curGroupHead
+		curNode := &ListNode{}
+		curNode.Next = curGroupHead
+		for cnt != k && curNode != nil {
+			cnt++
+			curNode = curNode.Next
+		}
+		if cnt != k || curNode == nil {
 			break
 		}
-		if flag {
-			ret = pre.Next
-			flag = false
-		}
-		// 继续翻转下一组
-		pre = newPre
+		// 保存新的下一组的头
+		curGroupHead = curNode.Next
+		// 断开最后一个节点与后面的联系
+		curNode.Next = nil
+		newhead, newtail := reverseKEle(reverseHead)
+		newtail.Next = curGroupHead
+		lastGroupTail.Next = newhead
+		lastGroupTail = newtail
 	}
-	return ret
+	return ret.Next
 }
 
-func resversek(pre *ListNode, k int) (*ListNode, bool) {
-	// 先检查到末尾够不够k个，如果不够直接返回
-	cur := pre
-	for i := 0; i < k; i++ {
-		if cur.Next == nil {
-			return pre, false
-		}
+func reverseKEle(head *ListNode) (newhead, newtail *ListNode) {
+	dummy := &ListNode{}
+	cur := head
+	for cur != nil {
+		tmp := cur
 		cur = cur.Next
+		tmp.Next = dummy.Next
+		dummy.Next = tmp
 	}
-	last := cur
-	// cur恢复到第一个
-	cur = pre.Next
-	pre.Next = last.Next
-	last.Next = nil
-
-	// 开始翻转，在pre后面放k个节点，两个链
-	for i := 0; i < k; i++ {
-		preNext := pre.Next
-		pre.Next = cur
-		// cur往后挪一个
-		cur = cur.Next
-		pre.Next.Next = preNext
-	}
-	cur = pre
-	for i := 0; i < k; i++ {
-		cur = cur.Next
-	}
-	return cur, true
+	return dummy.Next, head
 }
