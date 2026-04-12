@@ -14,17 +14,24 @@ import (
 */
 
 func main() {
-	//root := &TreeNode{Val: -10}
-	//root.Left = &TreeNode{Val: 9}
-	//root.Right = &TreeNode{Val: 20}
-	//root.Right.Left = &TreeNode{Val: 15}
-	//root.Right.Right = &TreeNode{Val: 7}
-	root := &TreeNode{
-		Val: 2,
-		Left: &TreeNode{
-			Val: -1,
-		},
-	}
+	root := &TreeNode{Val: -10}
+	root.Left = &TreeNode{Val: 9}
+	root.Right = &TreeNode{Val: 20}
+	root.Right.Left = &TreeNode{Val: 15}
+	root.Right.Right = &TreeNode{Val: 7}
+
+	//root := &TreeNode{
+	//	Val: 2,
+	//	Left: &TreeNode{
+	//		Val: -1,
+	//	},
+	//}
+
+	//root := &TreeNode{
+	//	Val:   1,
+	//	Left:  &TreeNode{Val: 2},
+	//	Right: &TreeNode{Val: 3},
+	//}
 	fmt.Println("最大路径和:", maxPathSum(root))
 }
 
@@ -36,39 +43,27 @@ type TreeNode struct {
 
 // maxPathSum 主函数
 func maxPathSum(root *TreeNode) int {
-	// 初始化为最小整数，防止树中全是负数的情况
-	maxSum := math.MinInt32
-
-	// 定义递归函数
-	var maxGain func(node *TreeNode) int
-	maxGain = func(node *TreeNode) int {
-		if node == nil {
+	result := math.MinInt32
+	var bfs func(node *TreeNode) int
+	bfs = func(root *TreeNode) int {
+		if root == nil {
 			return 0
 		}
-
-		// 1. 递归计算左右子树的最大贡献值
-		// 如果子树的贡献是负数，则取 0（表示不选该子树）
-		leftGain := max(maxGain(node.Left), 0)
-		rightGain := max(maxGain(node.Right), 0)
-
-		// 2. 计算以当前节点为“顶点”的路径和（分叉路径）
-		// 这种路径不能返回给父节点，但可以用来更新全局最大值
-		currentPathSum := node.Val + leftGain + rightGain
-
-		// 更新全局最大路径和
-		maxSum = max(maxSum, currentPathSum)
-
-		// 3. 返回给父节点的最大贡献值（只能选一边）
-		// 只能走左边或者右边，加上当前节点的值
-		return node.Val + max(leftGain, rightGain)
+		// 查找左子树、右子树的路径和，并在其中选择较大值返回，贡献给上层节点
+		leftsum := mymax(bfs(root.Left), 0)
+		rightsum := mymax(bfs(root.Right), 0)
+		// 确认当前路径是否是最大路径，如果时记录下来
+		curPath := root.Val + leftsum + rightsum
+		if curPath > result {
+			result = curPath
+		}
+		return root.Val + max(leftsum, rightsum)
 	}
-
-	maxGain(root)
-	return maxSum
+	bfs(root)
+	return result
 }
 
-// 辅助函数：求两个整数的最大值
-func max(a, b int) int {
+func mymax(a, b int) int {
 	if a > b {
 		return a
 	}

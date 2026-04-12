@@ -12,37 +12,36 @@ import "fmt"
 */
 
 func main() {
-	//nums := []int{1, 2, 3}
-	nums := []int{1}
+	nums := []int{1, 2, 3}
+	//nums := []int{1}
 	ret := permute(nums)
 	fmt.Println(ret)
 }
 
 func permute(nums []int) [][]int {
 	result := make([][]int, 0)
-	combine := make([]int, 0)
+	choice := make([]int, 0)
 	visit := make([]int, len(nums))
 	var backtrack func()
 	backtrack = func() {
-		if len(combine) == len(nums) {
-			// 保存结果
+		if len(choice) == len(nums) {
+			// 全排列完毕，保存结果
 			tmp := make([]int, len(nums))
-			copy(tmp, combine)
+			copy(tmp, choice)
 			result = append(result, tmp)
-			return
 		}
 		for i := 0; i < len(nums); i++ {
 			if visit[i] == 1 {
 				continue
 			}
-			// 选择，进入递归，然后回溯
+			// 选择当前元素，并且标记为已访问
+			choice = append(choice, nums[i])
+			tmplen := len(choice)
 			visit[i] = 1
-			target := nums[i]
-			combine = append(combine, target)
-			length := len(combine)
 			backtrack()
+			// 回退重新选择
 			visit[i] = 0
-			combine = combine[:length-1]
+			choice = choice[:tmplen-1]
 		}
 	}
 	backtrack()

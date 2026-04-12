@@ -28,72 +28,69 @@ func Constructor(capacity int) LRUCache {
 	tail := &Node{}
 	head.next = tail
 	tail.prev = head
-	lru := LRUCache{
+	return LRUCache{
 		capacity: capacity,
 		cache:    make(map[int]*Node),
 		head:     head,
 		tail:     tail,
 	}
-	return lru
-}
-
-func (this *LRUCache) moveToHead(node *Node) {
-	// 把node从链表中断开
-	prev := node.prev
-	next := node.next
-	prev.next = next
-	next.prev = prev
-
-	// 把node加到head之后
-	first := this.head.next
-	node.next = first
-	first.prev = node
-	this.head.next = node
-	node.prev = this.head
-}
-
-func (this *LRUCache) removeTail() *Node {
-	ret := this.tail.prev
-	retPrev := ret.prev
-	retPrev.next = this.tail
-	this.tail.prev = retPrev
-	return ret
-}
-
-func (this *LRUCache) addToHead(node *Node) {
-	first := this.head.next
-	this.head.next = node
-	node.next = first
-	first.prev = node
-	node.prev = this.head
 }
 
 func (this *LRUCache) Get(key int) int {
 	if node, exist := this.cache[key]; exist {
-		// 调整队列，把最近访问的元素放到最开始
-		this.moveToHead(node)
-		return node.value
+		ret := node.value
+		// 调整顺序， 访问过的放在对头
+		this.MoveToFront(node)
+		return ret
 	}
 	return -1
 }
 
 func (this *LRUCache) Put(key int, value int) {
 	if node, exist := this.cache[key]; exist {
+		// 更新值
 		node.value = value
-		this.moveToHead(node)
+		this.MoveToFront(node)
 		return
 	}
-	// 创建节点
-	node := &Node{key: key, value: value}
-	// 判断是否超过限额
-	if len(this.cache) >= this.capacity {
-		// 淘汰最后一个节点
-		tail := this.removeTail()
-		delete(this.cache, tail.key)
+	// 缓存中没有给kv，需要将新的kv存入到缓存，存入前判断是否超过容量
+	if len(this.cache) == this.capacity {
+		// 淘汰队尾元素
+		this.RemoveLast()
 	}
-	// 添加节点，并且保证节点在队头
+	node := &Node{
+		key:   key,
+		value: value,
+	}
+	// 将node加入到对头
+	previousFirst := this.head.next
+	previousFirst.prev = node
+	node.next = previousFirst
+	this.head.next = node
+	node.prev = this.head
 	this.cache[key] = node
-	this.addToHead(node)
+}
+
+func (this *LRUCache) RemoveLast() {
+	lastNode := this.tail.prev
+	if lastNode == this.head {
+		return
+	}
+	lastNode.prev.next = this.tail
+	this.tail.prev = lastNode.prev
+	delete(this.cache, lastNode.key)
+}
+
+func (this *LRUCache) MoveToFront(node *Node) {
+	curPrev := node.prev
+	curNext := node.next
+	curPrev.next = curNext
+	curNext.prev = curPrev
+	headNext := this.head.next
+	node.next = headNext
+	this.head.next = node
+	headNext.prev = node
+	node.prev = this.head
 }
 
 /**

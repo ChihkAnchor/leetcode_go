@@ -7,19 +7,19 @@ import "fmt"
 */
 
 func main() {
-	// head := &ListNode{
-	// 	Val: 4,
-	// 	Next: &ListNode{
-	// 		Val: 2,
-	// 		Next: &ListNode{
-	// 			Val: 1,
-	// 			Next: &ListNode{
-	// 				Val: 3,
-	// 			},
-	// 		},
-	// 	},
-	// }
-	var head *ListNode
+	head := &ListNode{
+		Val: 4,
+		Next: &ListNode{
+			Val: 2,
+			Next: &ListNode{
+				Val: 1,
+				Next: &ListNode{
+					Val: 3,
+				},
+			},
+		},
+	}
+	//var head *ListNode
 	ret := sortList(head)
 	for ret != nil {
 		fmt.Println(ret.Val)
@@ -33,48 +33,47 @@ type ListNode struct {
 }
 
 func sortList(head *ListNode) *ListNode {
-	if head == nil {
-		return nil
-	}
-	// 二分先将列表拆分为两端有序链表，然后进行合并
-	if head != nil && head.Next == nil {
+	if head == nil || head.Next == nil {
+		if head == nil {
+			return nil
+		}
 		return head
 	}
-	// 找出中点
-	dummy := &ListNode{Next: head}
-	fast, slow := dummy, dummy
+	// 二分找到中点，一直向下拆分，然后合并
+	dummy := &ListNode{}
+	dummy.Next = head
+	slow, fast := dummy, dummy
 	for fast != nil && fast.Next != nil {
 		slow = slow.Next
 		fast = fast.Next.Next
 	}
-	mid := slow
-	postHead := mid.Next
-	mid.Next = nil
-	presortHead := sortList(head)
-	postsortHead := sortList(postHead)
-	merged := mergeSortedList(presortHead, postsortHead)
-	return merged
+	mid := slow.Next
+	slow.Next = nil
+	left := sortList(head)
+	right := sortList(mid)
+	ret := mergeList(left, right)
+	return ret
 }
 
-func mergeSortedList(h1, h2 *ListNode) *ListNode {
+func mergeList(left, right *ListNode) *ListNode {
 	dummy := &ListNode{}
 	cur := dummy
-	for h1 != nil && h2 != nil {
-		if h1.Val > h2.Val {
-			cur.Next = h2
-			h2 = h2.Next
+	for left != nil && right != nil {
+		if left.Val <= right.Val {
+			cur.Next = left
 			cur = cur.Next
+			left = left.Next
 		} else {
-			cur.Next = h1
-			h1 = h1.Next
+			cur.Next = right
 			cur = cur.Next
+			right = right.Next
 		}
 	}
-	if h1 != nil {
-		cur.Next = h1
+	if left != nil {
+		cur.Next = left
 	}
-	if h2 != nil {
-		cur.Next = h2
+	if right != nil {
+		cur.Next = right
 	}
 	return dummy.Next
 }

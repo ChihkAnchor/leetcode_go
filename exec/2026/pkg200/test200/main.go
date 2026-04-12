@@ -13,15 +13,15 @@ import "fmt"
 
 func main() {
 	grid := [][]byte{
-		// {'1', '1', '1', '1', '0'},
-		// {'1', '1', '0', '1', '0'},
-		// {'1', '1', '0', '0', '0'},
-		// {'0', '0', '0', '0', '0'},
+		{'1', '1', '1', '1', '0'},
+		{'1', '1', '0', '1', '0'},
+		{'1', '1', '0', '0', '0'},
+		{'0', '0', '0', '0', '0'},
 
-		{'1', '1', '0', '0', '0'},
-		{'1', '1', '0', '0', '0'},
-		{'0', '0', '1', '0', '0'},
-		{'0', '0', '0', '1', '1'},
+		//{'1', '1', '0', '0', '0'},
+		//{'1', '1', '0', '0', '0'},
+		//{'0', '0', '1', '0', '0'},
+		//{'0', '0', '0', '1', '1'},
 	}
 
 	islands := numIslands(grid)
@@ -29,31 +29,34 @@ func main() {
 }
 
 func numIslands(grid [][]byte) int {
-	m := len(grid)
-	n := len(grid[0])
-	ret := 0
-	for i := 0; i < m; i++ {
-		for j := 0; j < n; j++ {
-			if grid[i][j] == '1' {
-				// 找到一个岛屿的开头，以这个岛屿为中心进行广度遍历
-				ret++
-				hasReached(grid, i, j)
+	row := len(grid)
+	col := len(grid[0])
+	cnt := 0
+	for i := 0; i < row; i++ {
+		for j := 0; j < col; j++ {
+			if grid[i][j] == '0' {
+				continue
 			}
+			cnt++
+			markIsland(grid, i, j, row, col)
 		}
 	}
-	return ret
+	return cnt
 }
 
-func hasReached(grid [][]byte, row, col int) {
-	m := len(grid)
-	n := len(grid[0])
-	if row < 0 || row >= m || col < 0 || col >= n || grid[row][col] == '0' {
-		return
+func markIsland(grid [][]byte, x, y int, row, col int) {
+	dirs := [][]int{
+		{1, 0},
+		{-1, 0},
+		{0, 1},
+		{0, -1},
 	}
-	// 已经登录的岛屿置为0，然后沿着上下左右分别尝试登录
-	grid[row][col] = '0'
-	hasReached(grid, row-1, col)
-	hasReached(grid, row, col+1)
-	hasReached(grid, row+1, col)
-	hasReached(grid, row, col-1)
+	grid[x][y] = '0'
+	for _, dir := range dirs {
+		newx, newy := x+dir[0], y+dir[1]
+		if newx < 0 || newx >= row || newy < 0 || newy >= col || grid[newx][newy] == '0' {
+			continue
+		}
+		markIsland(grid, newx, newy, row, col)
+	}
 }

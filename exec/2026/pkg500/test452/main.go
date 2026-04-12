@@ -29,17 +29,17 @@ func main() {
 }
 
 func findMinArrowShots(points [][]int) int {
-	// 首先以右坐标从小到大排序
+	ans := 0
+	arrow := math.MinInt
 	sort.Slice(points, func(i, j int) bool {
 		return points[i][1] < points[j][1]
 	})
-	ret := 0
-	lastArrowPos := math.MinInt
-	for _, point := range points {
-		if point[0] > lastArrowPos {
-			ret++
-			lastArrowPos = point[1]
+	for i := 0; i < len(points); i++ {
+		start, end := points[i][0], points[i][1]
+		if start > arrow {
+			arrow = end
+			ans++
 		}
 	}
-	return ret
+	return ans
 }
