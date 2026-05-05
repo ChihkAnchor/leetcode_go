@@ -21,29 +21,28 @@ func main() {
 }
 
 func setZeroes(matrix [][]int) {
-	// 记录那些行和列需要置零，为了避免重复置零影响时间复杂度，使用map去重
-	hmap, vmap := make(map[int]bool), make(map[int]bool)
-	m := len(matrix)
-	n := len(matrix[0])
-
-	// 找到值为0的元素的位置
-	for i := 0; i < m; i++ {
-		for j := 0; j < n; j++ {
+	hmap, vmap := make(map[int]int), make(map[int]int)
+	//遍历取值为0的元素
+	rows, cols := len(matrix), len(matrix[0])
+	for i := 0; i < rows; i++ {
+		for j := 0; j < cols; j++ {
 			if matrix[i][j] == 0 {
-				hmap[i] = true
-				vmap[j] = true
+				hmap[i] = i
+				vmap[j] = j
 			}
 		}
 	}
 
-	for idx, _ := range hmap {
-		for i := 0; i < n; i++ {
-			matrix[idx][i] = 0
+	// 把行和列都置为0
+	for key, _ := range hmap {
+		for j := 0; j < cols; j++ {
+			matrix[key][j] = 0
 		}
 	}
-	for idx, _ := range vmap {
-		for i := 0; i < m; i++ {
-			matrix[i][idx] = 0
+
+	for key, _ := range vmap {
+		for i := 0; i < rows; i++ {
+			matrix[i][key] = 0
 		}
 	}
 }
