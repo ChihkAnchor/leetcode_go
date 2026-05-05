@@ -19,31 +19,32 @@ func main() {
 }
 
 func permute(nums []int) [][]int {
+	length := len(nums)
 	result := make([][]int, 0)
-	choice := make([]int, 0)
-	visit := make([]int, len(nums))
-	var backtrack func()
-	backtrack = func() {
-		if len(choice) == len(nums) {
-			// 全排列完毕，保存结果
-			tmp := make([]int, len(nums))
-			copy(tmp, choice)
+	visit := make([]int, length)
+	oncePermute := make([]int, 0)
+
+	backtrace := func() {}
+	backtrace = func() {
+		if len(oncePermute) == length {
+			tmp := make([]int, length)
+			copy(tmp, oncePermute)
 			result = append(result, tmp)
+			return
 		}
-		for i := 0; i < len(nums); i++ {
+		for i := 0; i < length; i++ {
 			if visit[i] == 1 {
 				continue
 			}
-			// 选择当前元素，并且标记为已访问
-			choice = append(choice, nums[i])
-			tmplen := len(choice)
+			// 选择第i个元素
 			visit[i] = 1
-			backtrack()
-			// 回退重新选择
+			oncePermute = append(oncePermute, nums[i])
+			tmplen := len(oncePermute)
+			backtrace()
+			oncePermute = oncePermute[:tmplen-1]
 			visit[i] = 0
-			choice = choice[:tmplen-1]
 		}
 	}
-	backtrack()
+	backtrace()
 	return result
 }

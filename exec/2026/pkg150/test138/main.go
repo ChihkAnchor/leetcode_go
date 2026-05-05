@@ -38,23 +38,24 @@ type Node struct {
 }
 
 func copyRandomList(head *Node) *Node {
+	// oldnode -> newnode
 	dupMap := make(map[*Node]*Node)
-	var copyNode func(*Node) *Node
-	copyNode = func(originNode *Node) *Node {
-		if originNode == nil {
+	var cpfunc func(node *Node) *Node
+	cpfunc = func(oldNode *Node) *Node {
+		if oldNode == nil {
 			return nil
 		}
-		if cpNode, exist := dupMap[originNode]; exist {
-			return cpNode
+		if newNode, ok := dupMap[oldNode]; ok {
+			return newNode
 		}
-		cpNode := &Node{
-			Val: originNode.Val,
+		newNode := &Node{
+			Val: oldNode.Val,
 		}
-		dupMap[originNode] = cpNode
-		cpNode.Next = copyNode(originNode.Next)
-		cpNode.Random = copyNode(originNode.Random)
-		return cpNode
+		dupMap[oldNode] = newNode
+		newNode.Next = cpfunc(oldNode.Next)
+		newNode.Random = cpfunc(oldNode.Random)
+		return newNode
 	}
-	cp := copyNode(head)
-	return cp
+	cphead := cpfunc(head)
+	return cphead
 }

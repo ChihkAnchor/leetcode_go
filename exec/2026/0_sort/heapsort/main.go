@@ -26,8 +26,7 @@ func heapSort(nums []int) {
 
 func heapify(nums []int, cur, border int) {
 	largest := cur
-	left := cur*2 + 1
-	right := cur*2 + 2
+	left, right := cur*2+1, cur*2+2
 	if left < border && nums[largest] < nums[left] {
 		largest = left
 	}

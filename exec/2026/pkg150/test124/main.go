@@ -43,8 +43,9 @@ type TreeNode struct {
 
 // maxPathSum 主函数
 func maxPathSum(root *TreeNode) int {
-	result := math.MinInt32
-	var bfs func(node *TreeNode) int
+	// 最大路径和，把当前节点及左右子节点中的最大值 相加返回
+	result := math.MinInt
+	var bfs func(root *TreeNode) int
 	bfs = func(root *TreeNode) int {
 		if root == nil {
 			return 0
